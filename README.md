@@ -9,7 +9,7 @@
 
 ## Overview
 
-This library is a set of 150+ composable type-level primitives that exists purely for type-level metaprogramming.
+This library is a set of 150+ composable type-level primitives for type-level metaprogramming.
 
 Used to build SDKs, schema systems, configuration engines, frameworks, typed DSLs, query builders, or any other library with an API that needs frictionless type inference/ergonomics.
 
@@ -19,9 +19,9 @@ You may be familiar with [`type-fest`](https://github.com/sindresorhus/type-fest
 
 So why does this exist? 
 
-Because none of them fit my worfklow.
+Because they're missing some things. 
 
-Because `Type-Fest` is too generic (serves the entire TS developer pool), and because `ts-toolbelt` is ancient, supports older TS (3.8+ / 4.x) and uses this weird nomenclature: `O.Merge` / `L.Concat`, and more.
+For example, `Type-Fest` is too generic (serves the entire TS developer pool), and because `ts-toolbelt` is ancient, supports older TS (3.8+ / 4.x) and uses this weird nomenclature: `O.Merge` / `L.Concat`, and more.
 
 I've been building TypeScript apps and libraries for years at this point, kept running into some increasingly weird type-level problems that I can't Google or LLM my way out of. 
 
@@ -41,14 +41,11 @@ This is just a vertically integrated type-system that only I use.
 
 Every type in here solves at least one problem I encountered throughout the years.
 
-The library builds itself from its own primitives. 
+The way this works is that the library builds itself from its own primitives. 
 
 The same primitives are then used to test the library, are also being turned into dedicated testing infrastructure for my other packages, and are used by those packages to construct their own public APIs that use this package.
 
-<details>
-<summary><strong>Let me walk you through some use cases.</strong></summary>
-
-<br/>
+Let me walk you through some use cases.
 
 Let's start with a very simple and small example:
 
@@ -116,11 +113,11 @@ One time I was building a hyper-complex dispatch system and ran into a problem w
 
 If it's one discriminant, just use a union, but 3 different settings changing 3 different regions of the same object becomes a giant union very quickly.
 
-Say you have 3 environments, 3 isolation strategies, and 3 schedule modes.
+Say you have 3 environments with 3 isolation strategies, and 3 schedule modes.
 
 That's already 27 possible combos.
 
-You can enumerate all 27 object types manually with unions. It would work, kind of.
+You can enumerate all 27 object types manually with unions. It would work (kind of).
 
 Or you declare the rules and let the compiler derive the final shape:
 
@@ -232,7 +229,7 @@ type Bad = UniqueArray<[1, 2, 1]>;
 
 Why is this?
 
-For instance, I recently released [`envyx`](https://github.com/rccyx/envyx), an environment checking library built on this foundation.
+For instance, I recently used this for [`envyx`](https://github.com/rccyx/envyx), an environment checking library built on this foundation.
 
 In `envyx` I have this type:
 
@@ -275,7 +272,7 @@ select(['id', 'email', 'created_at']);
 select(['id', 'email', 'created_at', 'email']);
 ```
 
-`envyx` also pulls in base everyday utilities `EmptyObject`, `NonEmptyArray`, `Simplify`, `UnionToIntersection` and non everyday utilties like `UnionToTuple`, which is often warned against, because union member ordering isn't guaranteed by the compiler. This is technically right (about order), but, when working with object keys, order doesn't matter, DX and zero duplication do.
+`envyx` also pulls in base everyday utilities `EmptyObject`, `NonEmptyArray`, `Simplify`, `UnionToIntersection` and non everyday utilties like `UnionToTuple`.
 
 In the library, without `UnionToTuple`, users disabling prefixes would have to manually duplicate string keys in a literal array, which is workable when working with 2 keys:
 
@@ -307,7 +304,7 @@ With `type-fest`, if you want a basic branded type, you're forced into an over-e
 
 I just want to enforce nominal typing for a string or number, I don't want or need any of this.
 
-> Usually in the TS/JS ecosystem it's called Branded or Opaque types. I called it `NewType` based on [Python's `NewType`](https://docs.python.org/3/library/typing.html#newtype).
+> In TS/JS ecosystem it's called Branded or Opaque types. I named it `NewType` based on [Python's `NewType`](https://docs.python.org/3/library/typing.html#newtype).
 
 A known use case is to use it to differentiate `UserId` from `OrderId` (both strings) where object ordering won't save you from same parameter transposition at compile time.
 
@@ -367,9 +364,7 @@ takesOdd(3); // valid
 takesOdd(4); // error
 ```
 
-But anyway, you might want to check the docs.
-
-</details>
+More in docs.
 
 ## Installation
 
